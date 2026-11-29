@@ -1,15 +1,42 @@
 {
-  "name": "video-interview",
+  "name": "dialog-bayastan",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build --base=./",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "desktop": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
     "typescript": "5.9.2",
     "vite": "7.3.1"
+  },
+  "description": "Видеособеседования по WebRTC",
+  "author": "Суйуналы Уулу Баястан",
+  "productName": "Dialog Bayastan",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "io.github.bayastan54.dialog",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/main.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "Dialog-Bayastan-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
