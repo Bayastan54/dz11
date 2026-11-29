@@ -1,0 +1,34 @@
+name: Publish Windows installer
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check release version
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            throw "The tag must match package.json (v$version)."
+          }
+      - run: npm run dist:win
+      - name: Publish installer to GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view $env:GITHUB_REF_NAME --json url 2>$null
+          if ($LASTEXITCODE -eq 0) { return }
+          $version = node -p "require('./package.json').version"
+          $installer = (Get-Item "release/Dialog-Bayastan-Setup-$version.exe" -ErrorAction Stop).FullName
+          gh release create $env:GITHUB_REF_NAME "$installer" --verify-tag --title "Dialog Bayastan $env:GITHUB_REF_NAME" --notes "Установщик NSIS для Windows x64. Автор: Суйуналы Уулу Баястан."
